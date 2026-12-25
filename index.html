@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DVH Batch Extractor (Single Plan)</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <h1>DVH Batch Extractor</h1>
+        <p class="subtitle">Single-plan OAR, Target (CI/HI), and RTPLAN extraction to Excel — pure JavaScript, zero Python install.</p>
+      </div>
+      <div class="privacy-badge">100% Local · Zero Data Uploaded</div>
+    </header>
+
+    <section class="card">
+      <h2>1. Select Parent Folder</h2>
+      <div class="row">
+        <label class="file-btn">
+          <span>Choose Study Folder</span>
+          <input id="folderInput" type="file" webkitdirectory directory multiple />
+        </label>
+        <span id="folderSummary" class="hint" style="margin:0;">
+          Folder containing <code>DX_VX.txt</code>, <code>VOI_map.txt</code>, optional <code>Target.txt</code>, and patient subfolders.
+        </span>
+      </div>
+
+      <div id="configPills" class="status-pills hidden"></div>
+
+      <details style="margin-top:12px;">
+        <summary style="cursor:pointer;font-size:0.84rem;color:#475569;font-weight:600;">
+          Optional: Override config files manually
+        </summary>
+        <div class="override-grid">
+          <div class="field">
+            <label for="dxVxOverride">DX_VX.txt (OAR)</label>
+            <input id="dxVxOverride" type="file" accept=".txt" />
+          </div>
+          <div class="field">
+            <label for="voiMapOverride">VOI_map.txt</label>
+            <input id="voiMapOverride" type="file" accept=".txt" />
+          </div>
+          <div class="field">
+            <label for="targetOverride">Target.txt (optional)</label>
+            <input id="targetOverride" type="file" accept=".txt" />
+          </div>
+        </div>
+      </details>
+
+      <p class="hint">
+        Only metadata headers before <code>PixelData</code> are read from <code>RTDOSE</code> files, so large 100 MB+ files process in milliseconds with minimal RAM.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>2. Settings &amp; Run</h2>
+      <div class="row" style="align-items:flex-end;">
+        <div class="field">
+          <label for="rxInput">Default Rx (Gy)</label>
+          <input id="rxInput" type="number" step="0.01" min="0.01" placeholder="e.g. 40" />
+        </div>
+        <button id="runBtn" class="btn btn-primary" disabled>Run Extraction</button>
+        <button id="downloadBtn" class="btn btn-success hidden">Download Excel (.xlsx)</button>
+        <button id="downloadCsvBtn" class="btn btn-ghost hidden">Download CSV (current tab)</button>
+      </div>
+      <p class="hint">
+        VOI matching is case- and underscore-insensitive. Target <code>V95%</code>, <code>V107%</code>, and Paddick <code>CI</code> use <strong>95% of Rx</strong> (override per target in <code>Target.txt</code> as <code>PTV_RTCW=40: ...</code>). <code>HI</code> uses ICRU-83 <code>(D2% − D98%) / D50%</code>.
+      </p>
+
+      <div id="progressWrap" class="progress-wrap">
+        <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+        <div id="progressText" class="progress-text"></div>
+      </div>
+
+      <div id="errorBox" class="alert alert-err hidden"></div>
+    </section>
+
+    <section id="resultsCard" class="card hidden">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+        <h2 style="margin:0;">3. Results Preview</h2>
+        <span id="resultsSummary" class="hint" style="margin:0;"></span>
+      </div>
+      <div id="tabs" class="tabs"></div>
+      <div class="table-wrap">
+        <table id="previewTable"></table>
+      </div>
+      <details style="margin-top:12px;">
+        <summary style="cursor:pointer;font-size:0.84rem;color:#475569;font-weight:600;">Show extraction console log</summary>
+        <div id="logBox" class="log-box"></div>
+      </details>
+    </section>
+
+    <footer class="footer">
+      All DICOM files are read locally in your browser via the File API. No data ever leaves this device.
+    </footer>
+  </div>
+
+  <script src="core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
