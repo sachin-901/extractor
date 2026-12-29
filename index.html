@@ -17,6 +17,49 @@
       <div class="privacy-badge">100% Local · Zero Data Uploaded</div>
     </header>
 
+    <details class="card guide-card" open>
+      <summary>About this tool &amp; how to use it (first-time guide)</summary>
+      <div class="guide-body">
+        <div class="guide-col">
+          <h3>What it does &amp; scope</h3>
+          <p>Batch-extracts <strong>single-plan</strong> radiotherapy DVH and delivery metrics from DICOM folders into one styled Excel workbook (<code>DX_VX_batch_output.xlsx</code>).</p>
+          <ul>
+            <li><strong>Privacy:</strong> Runs 100% locally in your browser using the File API — no DICOM or patient data is ever uploaded.</li>
+            <li><strong>Excel sheets produced:</strong>
+              <ul>
+                <li><code>OAR</code>: Dmean, Dmax, Dmin, Dx, and Vx (OAR <code>Vx</code> uses absolute dose in <strong>Gy</strong>).</li>
+                <li><code>Target</code> <em>(if <code>Target.txt</code> present)</em>: <code>V95%</code>, <code>V107%</code>, <code>D2%</code>, <code>D98%</code>, Paddick <code>CI</code> (at 95% of Rx, using Body/EXTERNAL ROI), and ICRU-83 <code>HI</code> = <code>(D2% − D98%) / D50%</code>.</li>
+                <li><code>Plan</code> <em>(if <code>RTPLAN</code> files exist)</em>: label, technique (Direct/Helical), Rx, fractions, jaw size Y, pitch, BOT, MF, mean LOT, approx MU, couch speed (TomoTherapy/Radixact tags).</li>
+                <li><code>Batch_Log</code>: per-patient audit trail, matched/missing ROIs, Rx used, and warnings.</li>
+              </ul>
+            </li>
+            <li><strong>Out of scope:</strong> Does not perform 2-plan sequential boost 3D dose summation (use the Sequential Boost tool for that), and requires embedded <code>DVHSequence</code> inside <code>RTDOSE</code>.</li>
+          </ul>
+          <pre class="folder-tree">StudyFolder/
+├── DX_VX.txt          (e.g. Heart: mean, V10, V20)
+├── VOI_map.txt        (e.g. Heart: heart, cardiac)
+├── Target.txt         (optional; PTV_RTCW=40: V95%, CI, HI)
+└── Patients/
+    ├── Patient_01/    (RTSTRUCT + RTDOSE + optional RTPLAN)
+    └── Patient_02/</pre>
+        </div>
+        <div class="guide-col">
+          <h3>Step-by-step instructions</h3>
+          <ol>
+            <li><strong>Prepare one parent study folder</strong> containing <code>DX_VX.txt</code>, <code>VOI_map.txt</code>, optional <code>Target.txt</code>, and subfolders with one plan per patient (<code>RTSTRUCT</code> + <code>RTDOSE</code> + optional <code>RTPLAN</code>).</li>
+            <li><strong>Select the folder:</strong> Click <strong>Choose Study Folder</strong> below and pick the parent study folder. Confirm the status pills show green for <code>DX_VX</code> and <code>VOI_map</code> (and <code>Target</code> if used). You can also supply config files manually under <em>Optional: Override config files manually</em>.</li>
+            <li><strong>Set Default Rx (Gy)</strong> if any target in <code>Target.txt</code> omits an explicit <code>=Rx</code> (e.g., <code>PTV_RTCW=40: ...</code> overrides the default).</li>
+            <li><strong>Click Run Extraction.</strong> Only DICOM headers before <code>PixelData</code> are read, so even 100 MB+ files process quickly.</li>
+            <li><strong>Verify results:</strong> Use the preview tabs and always check <code>Batch_Log</code> for missing ROIs, UID mismatch notes, or skipped folders.</li>
+            <li><strong>Export:</strong> Click <strong>Download Excel (.xlsx)</strong> for the full multi-sheet workbook, or <strong>Download CSV</strong> for the currently visible tab.</li>
+          </ol>
+          <div class="guide-note">
+            <strong>Tip:</strong> VOI matching is case-, space-, and underscore-insensitive and uses aliases from <code>VOI_map.txt</code>.
+          </div>
+        </div>
+      </div>
+    </details>
+
     <section class="card">
       <h2>1. Select Parent Folder</h2>
       <div class="row">
